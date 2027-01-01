@@ -4,14 +4,18 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.within;
 
+import com.relay.api.PanelController;
 import com.relay.application.port.LlmClient;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
+import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
@@ -47,6 +51,22 @@ class PanelReportTest {
 
     private final FakeStats stats = new FakeStats();
     private final PanelService panel = new PanelService(stats, () -> NOW, ZoneId.of("Europe/Istanbul"));
+
+    @Test
+    void panel_keeps_unassigned_steps_and_does_not_distribute_run_level_cost() {
+        PanelController controller = new PanelController(panel);
+        assertThat(controller.panel(null, null).get("byRole")).isEqualTo(List.of());
+        stats.roles.add(new PanelStatsRepository.RoleUsage("jira-agent", 2, 17, 0.00021));
+        stats.roles.add(new PanelStatsRepository.RoleUsage(null, 1, 4, 0.00001));
+        var missing = new LinkedHashMap<String, Object>();
+        missing.put("role", null);
+        missing.put("steps", 1L);
+        missing.put("tokens", 4L);
+        missing.put("costUsd", new BigDecimal("0.000010"));
+        assertThat(controller.panel(null, null).get("byRole")).isEqualTo(List.of(
+                Map.of("role", "jira-agent", "steps", 2L, "tokens", 17L, "costUsd", new BigDecimal("0.000210")),
+                missing));
+    }
 
     @Test
     void a_refusal_arrives_with_its_reason_and_the_run_it_belongs_to() {
@@ -329,6 +349,7 @@ class PanelReportTest {
         private final List<Count> statusCounts = new ArrayList<>();
         private final List<Rejection> rejections = new ArrayList<>();
         private final List<Rejection> cancellations = new ArrayList<>();
+        private final List<RoleUsage> roles = new ArrayList<>();
         private final List<ToolUsage> tools = new ArrayList<>();
         private final List<ModelUsage> models = new ArrayList<>();
         private Gate gate = new Gate(0, 0, 0, 0, 0, 0, 0);
@@ -364,6 +385,11 @@ class PanelReportTest {
         public List<Rejection> cancellations(Instant from, Instant to, int limit) {
             record(from, to);
             return cancellations;
+        }
+
+        @Override
+        public List<RoleUsage> roleUsage(Instant from, Instant to) {
+            return roles;
         }
 
         @Override

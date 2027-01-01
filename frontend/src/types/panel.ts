@@ -80,6 +80,13 @@ export type PanelRejection = {
   at: string | null;
 };
 
+export type RoleUsage = {
+  role: string | null;
+  steps: number;
+  tokens: number;
+  costUsd: number;
+};
+
 export type PanelToolUsage = {
   toolName: string;
   calls: number;
@@ -145,6 +152,7 @@ export type PanelReport = {
   /** Steps closed by stopping a run. Same shape, different question. */
   cancellations: PanelRejection[];
   tools: PanelToolUsage[];
+  byRole?: RoleUsage[];
   /** Empty when the server does not record which model answered. */
   models: PanelModelUsage[];
   /** Null when the window has no counterfactual to compare against. */

@@ -96,6 +96,7 @@ public class PanelService {
                 stats.rejections(from, to, REJECTION_LIMIT),
                 stats.cancellations(from, to, REJECTION_LIMIT),
                 stats.toolUsage(from, to),
+                stats.roleUsage(from, to),
                 models,
                 routing(models),
                 new PanelReport.Totals(totals.tokens(), totals.usd()));

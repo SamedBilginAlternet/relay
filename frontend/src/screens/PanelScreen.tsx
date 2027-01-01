@@ -1,6 +1,7 @@
 import { CircleSlash, Cpu, MessageSquareX, PencilLine, RefreshCw, ShieldQuestion, Wrench } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { RoleCosts } from '../components/RoleCosts';
 import { EmptyState } from '../components/EmptyState';
 import { LoadError } from '../components/LoadError';
 import { Bars, Funnel, PairBars, Pie } from '../components/PanelCharts';
@@ -562,6 +563,13 @@ function CostView({ report }: { report: PanelReport }) {
           </div>
         )}
       </section>
+
+      {report.byRole && (
+        <section className="card panel-card" aria-labelledby="panel-roles-h">
+          <h2 className="t-label" id="panel-roles-h">Rol başına kullanım ve maliyet</h2>
+          <RoleCosts rows={report.byRole} {...report.totals} />
+        </section>
+      )}
 
       <section className="card panel-card" aria-labelledby="panel-tools-h">
         <h2 className="t-label" id="panel-tools-h">

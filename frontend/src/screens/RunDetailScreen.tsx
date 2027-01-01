@@ -1,5 +1,6 @@
 import { ArrowLeft, Repeat2, Square, TriangleAlert } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
+import { RoleCosts, groupByRole } from '../components/RoleCosts';
 import { ChatPanel } from '../components/ChatPanel';
 import { StatusPill } from '../components/StatusPill';
 import { WorkflowPanel } from '../components/WorkflowPanel';
@@ -226,6 +227,13 @@ export function RunDetailScreen({ runId, onBack, onNavigate }: Props) {
             Tekrar dene
           </button>
         </div>
+      )}
+
+      {run && !error && isTerminal(run.status) && (
+        <details className="card run-role-costs">
+          <summary className="t-label">Rol başına kullanım ve maliyet</summary>
+          <RoleCosts rows={groupByRole(run.steps)} tokens={run.costTokens} costUsd={run.costUsd} />
+        </details>
       )}
 
       {!error && (

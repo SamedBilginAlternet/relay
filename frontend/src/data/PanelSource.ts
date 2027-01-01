@@ -137,6 +137,14 @@ function normalize(raw: unknown): PanelReport {
     },
     rejections: Array.isArray(r.rejections) ? r.rejections.map(normalizeRejection) : [],
     cancellations: Array.isArray(r.cancellations) ? r.cancellations.map(normalizeRejection) : [],
+    byRole: Array.isArray(r.byRole)
+      ? r.byRole.map((row) => ({
+          role: typeof row?.role === 'string' ? row.role : null,
+          steps: num(row?.steps),
+          tokens: num(row?.tokens),
+          costUsd: num(row?.costUsd),
+        }))
+      : undefined,
     tools: Array.isArray(r.tools) ? r.tools.map(normalizeTool) : [],
     models: Array.isArray(r.models) ? r.models.map(normalizeModel) : [],
     routing: normalizeRouting(r.routing),

@@ -768,3 +768,33 @@
     transform: none;
   }
 }
+
+.run-role-costs {
+  flex: none;
+  max-height: 35vh;
+  overflow: auto;
+  padding: var(--s-12);
+}
+.run-role-costs summary {
+  cursor: pointer;
+}
+.run-role-costs[open] summary {
+  margin-bottom: var(--s-12);
+}
+.role-costs {
+  container-type: inline-size;
+}
+.role-costs .panel-bar__label {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+@container (max-width: 520px) {
+  .role-costs .panel-bar {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3px;
+  }
+  .role-costs .panel-bar__value {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
