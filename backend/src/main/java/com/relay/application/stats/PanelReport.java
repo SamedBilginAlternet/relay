@@ -21,6 +21,7 @@ public record PanelReport(
         List<PanelStatsRepository.Rejection> rejections,
         List<PanelStatsRepository.Rejection> cancellations,
         List<PanelStatsRepository.ToolUsage> tools,
+        List<PanelStatsRepository.RoleUsage> byRole,
         List<PanelStatsRepository.ModelUsage> models,
         Routing routing,
         Totals totals) {

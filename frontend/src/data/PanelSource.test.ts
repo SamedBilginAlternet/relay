@@ -101,3 +101,13 @@ it('the_difference_is_the_two_printed_amounts_subtracted_not_a_third_number', as
   // Coverage travels with the line rather than being inferred from it.
   expect(report.routing?.unpricedCalls).toBe(2);
 });
+
+it('distinguishes missing role data from a window with no steps', async () => {
+  answers({});
+  expect((await getPanelSource().report({})).byRole).toBeUndefined();
+  answers({ byRole: [] });
+  expect((await getPanelSource().report({})).byRole).toEqual([]);
+  const byRole = [{ role: null, steps: 2, tokens: 9, costUsd: 0.000003 }];
+  answers({ byRole });
+  expect((await getPanelSource().report({})).byRole).toEqual(byRole);
+});

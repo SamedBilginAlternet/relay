@@ -84,6 +84,12 @@ public interface PanelStatsRepository {
     /** Calls and cost per tool. A call is a step that actually reached the provider. */
     List<ToolUsage> toolUsage(Instant from, Instant to);
 
+    /** Every step of the runs in the window, including steps with no tool or model. */
+    List<RoleUsage> roleUsage(Instant from, Instant to);
+
+    record RoleUsage(String role, long steps, long tokens, double usd) {
+    }
+
     /**
      * Calls, tokens and money per answering model, newest columns permitting.
      *

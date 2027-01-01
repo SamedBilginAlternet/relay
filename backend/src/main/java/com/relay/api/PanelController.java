@@ -83,6 +83,17 @@ public class PanelController {
         }
         body.put("tools", tools);
 
+        List<Map<String, Object>> byRole = new ArrayList<>();
+        for (PanelStatsRepository.RoleUsage usage : report.byRole()) {
+            Map<String, Object> item = new LinkedHashMap<>();
+            item.put("role", usage.role());
+            item.put("steps", usage.steps());
+            item.put("tokens", usage.tokens());
+            item.put("costUsd", CostMeter.usd(usage.usd()));
+            byRole.add(item);
+        }
+        body.put("byRole", byRole);
+
         // Which model answered, and what it cost. Empty until the column that records it
         // is deployed — the screen says so in words rather than drawing a chart of zeros.
         List<Map<String, Object>> models = new ArrayList<>();

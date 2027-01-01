@@ -185,6 +185,25 @@ public class JpaPanelStatsRepository implements PanelStatsRepository {
 
     @Override
     @Transactional(readOnly = true)
+    public List<RoleUsage> roleUsage(Instant from, Instant to) {
+        List<?> rows = window(em.createNativeQuery("""
+                select s.agent_role, count(*) as steps, coalesce(sum(s.tokens), 0) as tokens,
+                       coalesce(sum(s.cost_usd), 0) as usd
+                  from steps s
+                  join runs r on r.id = s.run_id""" + RUN_WINDOW + """
+                 group by s.agent_role
+                 order by sum(s.cost_usd) desc, s.agent_role asc
+                """), from, to).getResultList();
+        List<RoleUsage> out = new ArrayList<>();
+        for (Object row : rows) {
+            Object[] cells = (Object[]) row;
+            out.add(new RoleUsage(text(cells[0]), number(cells[1]), number(cells[2]), money(cells[3])));
+        }
+        return out;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public List<ToolUsage> toolUsage(Instant from, Instant to) {
         /*
           A call is a step that actually reached the provider, so `done` and `failed`
